@@ -89,6 +89,13 @@ app: build $(ICNS)
 	    --dest-dir $(CONTENTS)/Frameworks \
 	    --install-path @executable_path/../Frameworks/
 	packaging/macos/dedupe-rpaths.sh $(CONTENTS)/MacOS/$(APP_NAME) $(CONTENTS)/Frameworks/*.dylib
+	# The app runs where its most demanding binary runs: Homebrew builds the
+	# libraries for the macOS of the machine that installed them.
+	@min=$$(for f in $(CONTENTS)/MacOS/$(APP_NAME) $(CONTENTS)/Frameworks/*.dylib; do \
+		otool -l "$$f" | awk '/LC_BUILD_VERSION/ { b = 1 } b && /minos/ { print $$2; exit }'; \
+	done | sort -V | tail -1); \
+	plutil -replace LSMinimumSystemVersion -string "$$min" $(CONTENTS)/Info.plist && \
+	echo "Minimum macOS: $$min"
 	# Fail if anything still loads from Homebrew.
 	@if otool -L $(CONTENTS)/MacOS/$(APP_NAME) $(CONTENTS)/Frameworks/*.dylib | grep -E '^\s+(/opt/homebrew|/usr/local)/'; then \
 		echo "error: the bundle still references the libraries above"; exit 1; fi

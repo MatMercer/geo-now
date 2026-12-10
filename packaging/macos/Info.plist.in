@@ -22,6 +22,7 @@
 	<string>@VERSION@</string>
 	<key>CFBundleVersion</key>
 	<string>@BUILD_NUMBER@</string>
+	<!-- Raised by the Makefile to what the bundled libraries need. -->
 	<key>LSMinimumSystemVersion</key>
 	<string>12.0</string>
 	<!-- Menu bar app: no Dock icon, no app menu. -->

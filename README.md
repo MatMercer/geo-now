@@ -40,6 +40,15 @@ xcrun notarytool store-credentials geo-wall   # once
 make notarize SIGN_IDENTITY="Developer ID Application: Name (TEAMID)" NOTARY_PROFILE=geo-wall
 ```
 
+The app runs on the macOS version its bundled libraries were built for
+(Homebrew builds them for the Mac that installs them) and later; the
+Makefile writes that version into the app's `LSMinimumSystemVersion`.
+
+**Releases:** pushing a tag such as `v0.2.0` makes the Release workflow build
+`geo-wall-0.2.0-macos-arm64.dmg` on GitHub's oldest Apple Silicon runner
+(macOS 15) and publish it as a GitHub release. Pull requests that touch the
+app build the dmg as a workflow artifact.
+
 The bundle is built for the Mac's own architecture (Homebrew only installs
 vips for it): build on an Apple Silicon Mac and on an Intel Mac for both.
 
