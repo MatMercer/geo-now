@@ -110,15 +110,19 @@ notarize: app
 	rm -f $(BUILD)/$(APP_NAME)-notarize.zip
 	$(MAKE) dmg-only
 
-# Window background: 1x and 2x renders of the SVG in one TIFF, so Finder
-# picks the sharp one on Retina displays.
+# Window background (660x470): the GOES photo, cropped to that shape at 2x,
+# with the overlay drawn on top, at 1x and 2x in one TIFF so Finder picks the
+# sharp one on Retina displays. The window is 94 points taller than the 400
+# that hold the layout: the title, tab and status bars of recent Finder.
 DMG_BG := $(BUILD)/dmg-background.tiff
-$(DMG_BG): packaging/macos/dmg-background.svg
+$(DMG_BG): packaging/macos/dmg-background.jpg packaging/macos/dmg-overlay.svg
 	@mkdir -p $(BUILD)
-	vips copy "$<[scale=1]" $(BUILD)/dmg-background.png
-	vips copy "$<[scale=2]" $(BUILD)/dmg-background@2x.png
+	vips copy "packaging/macos/dmg-overlay.svg[scale=2]" $(BUILD)/dmg-overlay@2x.png
+	vips composite2 packaging/macos/dmg-background.jpg $(BUILD)/dmg-overlay@2x.png $(BUILD)/dmg-composite@2x.png over
+	vips flatten $(BUILD)/dmg-composite@2x.png $(BUILD)/dmg-background@2x.png
+	vips resize $(BUILD)/dmg-background@2x.png $(BUILD)/dmg-background.png 0.5
 	tiffutil -cathidpicheck $(BUILD)/dmg-background.png $(BUILD)/dmg-background@2x.png -out $@
-	rm -f $(BUILD)/dmg-background.png $(BUILD)/dmg-background@2x.png
+	rm -f $(BUILD)/dmg-overlay@2x.png $(BUILD)/dmg-composite@2x.png $(BUILD)/dmg-background.png $(BUILD)/dmg-background@2x.png
 
 # Builds the dmg from the existing (maybe stapled) app without rebuilding it:
 # a window with the app on the left, an arrow, and an Applications link on
@@ -134,7 +138,7 @@ dmg-only: $(DMG_BG)
 	    --volicon $(ICNS) \
 	    --background $(DMG_BG) \
 	    --window-pos 200 120 \
-	    --window-size 660 400 \
+	    --window-size 660 494 \
 	    --icon-size 128 \
 	    --icon $(APP_NAME).app 180 190 \
 	    --hide-extension $(APP_NAME).app \
