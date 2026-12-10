@@ -7,8 +7,14 @@ image and refreshes it every 30 minutes.
 
 Supported OS: macOS. On other systems it exits with an "unsupported" error.
 
-1. Install libvips (`brew install vips`).
-2. Build it: `go build ./cmd/geo-wall`
+1. Install Go 1.26+ and libvips (`brew install go vips`).
+2. Build it:
+   ```sh
+   # Homebrew keeps libarchive (a vips dependency) out of the default
+   # pkg-config path, so point pkg-config at it.
+   export PKG_CONFIG_PATH="$(brew --prefix libarchive)/lib/pkgconfig"
+   go build ./cmd/geo-wall
+   ```
 3. Run `./geo-wall`. The first run asks for permission to control System Events.
 
 The current image is kept at `~/.config/geo-wall/goes-latest.jpg`.
