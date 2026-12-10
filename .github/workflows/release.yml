@@ -1,0 +1,94 @@
+# Builds geo-wall.dmg for Apple Silicon Macs.
+#
+# - Pushing a tag such as v0.2.0 publishes a GitHub release with the dmg.
+# - Pull requests that touch the app build the dmg as a workflow artifact,
+#   to check that packaging still works.
+# - Run it by hand from the Actions tab for an artifact from any branch.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - ".github/workflows/release.yml"
+      - "Makefile"
+      - "packaging/**"
+      - "cmd/geo-wall/**"
+      - "wallpaper/**"
+      - "autostart/**"
+      - "imagery/*.go"
+      - "go.mod"
+      - "go.sum"
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos-arm64:
+    # The oldest Apple Silicon runner: Homebrew's libraries, which the app
+    # bundles, only run on the macOS they were built for and later.
+    runs-on: macos-15
+    permissions:
+      contents: write # publish the release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the Makefile counts commits for the build number
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Install libvips and packaging tools
+        run: brew install vips dylibbundler create-dmg
+
+      - name: Pick the version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="0.0.0"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "dmg=geo-wall-$version-macos-arm64.dmg" >> "$GITHUB_OUTPUT"
+
+      - name: Test
+        run: make test
+
+      - name: Build the dmg
+        run: |
+          make dmg VERSION="${{ steps.version.outputs.version }}"
+          mv build/geo-wall.dmg "build/${{ steps.version.outputs.dmg }}"
+          plutil -p build/geo-wall.app/Contents/Info.plist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.version.outputs.dmg }}
+          path: build/${{ steps.version.outputs.dmg }}
+          if-no-files-found: error
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DMG: build/${{ steps.version.outputs.dmg }}
+        run: |
+          min=$(plutil -extract LSMinimumSystemVersion raw build/geo-wall.app/Contents/Info.plist)
+          cat > notes.md <<NOTES
+          **geo-wall for Apple Silicon Macs** (macOS $min or later).
+
+          Open the dmg and drag geo-wall to Applications. The app is not
+          notarized yet: the first time, macOS blocks it. Open System Settings
+          > Privacy & Security, scroll to the message about geo-wall, and
+          click **Open Anyway**.
+          NOTES
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$DMG" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$DMG" \
+              --title "geo-wall $GITHUB_REF_NAME" --notes-file notes.md --generate-notes
+          fi
