@@ -15,19 +15,26 @@ import (
 // The macOS implementation talks to AppKit (NSScreen, NSWorkspace) through
 // JavaScript for Automation, which avoids cgo and needs no extra permission.
 
-// displaysScript prints the screens as JSON. The size is the frame in points
-// times the backing scale factor: the pixel size the desktop is drawn at.
+// displaysScript prints the screens as JSON, in pixels: points times the
+// backing scale factor. The size is the one the desktop is drawn at. The
+// notch height is the top safe-area inset (macOS 12+, 0 without a notch); the
+// menu bar height is the gap between the top of the frame and the top of the
+// visible frame.
 const displaysScript = `
 ObjC.import("AppKit");
 function run() {
 	const screens = $.NSScreen.screens, out = [];
 	for (let i = 0; i < screens.count; i++) {
-		const s = screens.objectAtIndex(i), k = s.backingScaleFactor, f = s.frame;
+		const s = screens.objectAtIndex(i), k = s.backingScaleFactor, f = s.frame, v = s.visibleFrame;
+		const notch = s.respondsToSelector("safeAreaInsets") ? s.safeAreaInsets.top : 0;
+		const menuBar = (f.origin.y + f.size.height) - (v.origin.y + v.size.height);
 		out.push({
 			id: ObjC.unwrap(s.deviceDescription.objectForKey("NSScreenNumber")),
 			name: ObjC.unwrap(s.localizedName),
 			width: Math.round(f.size.width * k),
 			height: Math.round(f.size.height * k),
+			notch: Math.round(notch * k),
+			menuBar: Math.round(menuBar * k),
 		});
 	}
 	return JSON.stringify(out);
@@ -58,17 +65,26 @@ func displays() ([]Display, error) {
 		return nil, err
 	}
 	var raw []struct {
-		ID     int    `json:"id"`
-		Name   string `json:"name"`
-		Width  int    `json:"width"`
-		Height int    `json:"height"`
+		ID      int    `json:"id"`
+		Name    string `json:"name"`
+		Width   int    `json:"width"`
+		Height  int    `json:"height"`
+		Notch   int    `json:"notch"`
+		MenuBar int    `json:"menuBar"`
 	}
 	if err := json.Unmarshal(out, &raw); err != nil {
 		return nil, fmt.Errorf("wallpaper: parse displays: %w", err)
 	}
 	ds := make([]Display, len(raw))
 	for i, r := range raw {
-		ds[i] = Display{ID: r.ID, Name: r.Name, Width: r.Width, Height: r.Height}
+		ds[i] = Display{
+			ID:            r.ID,
+			Name:          r.Name,
+			Width:         r.Width,
+			Height:        r.Height,
+			NotchHeight:   r.Notch,
+			MenuBarHeight: r.MenuBar,
+		}
 	}
 	return ds, nil
 }

@@ -18,8 +18,11 @@ Supported OS: macOS. On other systems it exits with an "unsupported" error.
    ```
 3. Run `./geo-wall`.
 
+By default the Earth is kept below the notch and the menu bar. Pass
+`-avoid-notch=false` or `-avoid-menu-bar=false` to let it extend under them.
+
 The current images are kept in `~/.config/geo-wall/` as
-`goes-latest-<width>x<height>.jpg`.
+`goes-latest-<width>x<height>-top<inset>.jpg`.
 
 ### Adding another OS
 

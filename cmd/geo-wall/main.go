@@ -4,6 +4,7 @@ package main
 
 import (
 	"bytes"
+	"flag"
 	"fmt"
 	"log"
 	"os"
@@ -20,7 +21,14 @@ const (
 	jpegQuality     = 92
 )
 
+var (
+	avoidNotch   = flag.Bool("avoid-notch", true, "keep the Earth below the notch")
+	avoidMenuBar = flag.Bool("avoid-menu-bar", true, "keep the Earth below the menu bar")
+)
+
 func main() {
+	flag.Parse()
+
 	vips.Startup(nil)
 	defer vips.Shutdown()
 
@@ -58,22 +66,23 @@ func setGoesWallpaper() error {
 		return err
 	}
 
-	// Displays with the same resolution share one rendered image.
-	rendered := map[[2]int]string{}
+	// Displays with the same layout share one rendered image.
+	rendered := map[[3]int]string{}
 	for _, d := range displays {
-		size := [2]int{d.Width, d.Height}
-		imagePath, ok := rendered[size]
+		top := topInset(d)
+		layout := [3]int{d.Width, d.Height, top}
+		imagePath, ok := rendered[layout]
 		if !ok {
-			jpeg, err := resize(processed.Bytes(), d.Width, d.Height)
+			jpeg, err := resize(processed.Bytes(), d.Width, d.Height, top)
 			if err != nil {
 				return err
 			}
-			imagePath = filepath.Join(dir, fmt.Sprintf("goes-latest-%dx%d.jpg", d.Width, d.Height))
+			imagePath = filepath.Join(dir, fmt.Sprintf("goes-latest-%dx%d-top%d.jpg", d.Width, d.Height, top))
 			if err := os.WriteFile(imagePath, jpeg, 0o644); err != nil {
 				return fmt.Errorf("failed to write image to disk: %w", err)
 			}
 			log.Printf("Image saved to %s", imagePath)
-			rendered[size] = imagePath
+			rendered[layout] = imagePath
 		}
 
 		if err := wallpaper.SetFor(d, imagePath); err != nil {
@@ -84,19 +93,37 @@ func setGoesWallpaper() error {
 	return nil
 }
 
+// topInset returns how many pixels at the top of d the Earth must stay
+// below, according to the -avoid-notch and -avoid-menu-bar flags.
+func topInset(d wallpaper.Display) int {
+	top := 0
+	if *avoidNotch {
+		top = max(top, d.NotchHeight)
+	}
+	if *avoidMenuBar {
+		top = max(top, d.MenuBarHeight)
+	}
+	return top
+}
+
 // resize fits the square GOES image inside a targetWidth x targetHeight
-// canvas with black bars, the same way handlers.resizeImage does.
-func resize(img []byte, targetWidth, targetHeight int) ([]byte, error) {
-	log.Printf("Resizing image to %dx%d...", targetWidth, targetHeight)
+// canvas with black bars, the same way handlers.resizeImage does. The Earth is
+// kept out of the top topInset pixels and centered in the area below them.
+func resize(img []byte, targetWidth, targetHeight, topInset int) ([]byte, error) {
+	log.Printf("Resizing image to %dx%d (top inset %d)...", targetWidth, targetHeight, topInset)
+	if topInset < 0 || topInset >= targetHeight {
+		topInset = 0
+	}
 	vipsImg, err := vips.NewImageFromBuffer(img)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load image for resizing: %w", err)
 	}
 	defer vipsImg.Close()
 
-	side := min(targetWidth, targetHeight)
+	availableHeight := targetHeight - topInset
+	side := min(targetWidth, availableHeight)
 	embedLeft := (targetWidth - side) / 2
-	embedTop := (targetHeight - side) / 2
+	embedTop := topInset + (availableHeight-side)/2
 
 	if err := vipsImg.ThumbnailWithSize(side, side, vips.InterestingAttention, vips.SizeForce); err != nil {
 		return nil, fmt.Errorf("failed to create thumbnail: %w", err)

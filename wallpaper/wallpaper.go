@@ -28,6 +28,12 @@ type Display struct {
 	// Width and Height are the size in pixels the desktop is drawn at. An
 	// image of exactly this size is shown without being rescaled.
 	Width, Height int
+	// NotchHeight is the height in pixels of the camera housing at the top
+	// of the display, or 0 if it has none.
+	NotchHeight int
+	// MenuBarHeight is the height in pixels of the menu bar on this display,
+	// or 0 if it has none or it hides automatically.
+	MenuBarHeight int
 }
 
 // Displays returns the connected displays.
