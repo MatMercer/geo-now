@@ -9,14 +9,10 @@ at its exact pixel size, so macOS never rescales it.
 Supported OS: macOS. On other systems it exits with an "unsupported" error.
 
 1. Install Go 1.26+ and libvips (`brew install go vips`).
-2. Build it:
-   ```sh
-   # Homebrew keeps libarchive (a vips dependency) out of the default
-   # pkg-config path, so point pkg-config at it.
-   export PKG_CONFIG_PATH="$(brew --prefix libarchive)/lib/pkgconfig"
-   go build ./cmd/geo-wall
-   ```
-3. Run `./geo-wall`. It lives in the system tray (the menu bar on macOS), whose
+2. Build it with `make` (the binary lands in `build/geo-wall`). The Makefile
+   points pkg-config at Homebrew's libarchive, a vips dependency it does not
+   find on its own.
+3. Run `make run`. It lives in the system tray (the menu bar on macOS), whose
    menu shows when the image was last updated and has Force Refresh, the
    notch and menu bar toggles, Start at Login, and Quit.
 
@@ -25,6 +21,25 @@ By default the Earth is kept below the notch and the menu bar. Pass
 
 The current images are kept in `~/.config/geo-wall/` as
 `goes-latest-<width>x<height>-top<inset>.jpg`.
+
+### macOS app
+
+`make app` builds `build/geo-wall.app`, a menu bar app (no Dock icon) that
+runs on Macs without Homebrew: libvips and its dependencies are copied into
+`Contents/Frameworks` (needs `brew install dylibbundler`). `make dmg` wraps it
+in a disk image.
+
+The app is signed ad hoc, which runs on the Mac that built it but is blocked
+by Gatekeeper elsewhere. To distribute it, sign with a Developer ID and
+notarize:
+
+```sh
+xcrun notarytool store-credentials geo-wall   # once
+make notarize SIGN_IDENTITY="Developer ID Application: Name (TEAMID)" NOTARY_PROFILE=geo-wall
+```
+
+The bundle is built for the Mac's own architecture (Homebrew only installs
+vips for it): build on an Apple Silicon Mac and on an Intel Mac for both.
 
 ### Start at Login
 

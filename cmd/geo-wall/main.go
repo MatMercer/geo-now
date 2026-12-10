@@ -7,6 +7,8 @@ import (
 	"errors"
 	"flag"
 	"log"
+	"os"
+	"path/filepath"
 	"sync"
 	"time"
 
@@ -28,6 +30,7 @@ var (
 func main() {
 	flag.Parse()
 
+	useBundledVips()
 	// vips logs every step at info level; keep warnings and errors only.
 	vips.LoggingSettings(nil, vips.LogLevelWarning)
 	vips.Startup(nil)
@@ -39,6 +42,25 @@ func main() {
 	// systray.Run must own the main thread (a macOS requirement) and only
 	// returns after systray.Quit.
 	systray.Run(u.onReady, vips.Shutdown)
+}
+
+// useBundledVips keeps a libvips that was copied into the app bundle (see
+// the Makefile) from loading the optional modules of a system-wide libvips:
+// vips looks for them under $VIPSHOME, which defaults to the prefix it was
+// built with, and modules built against another copy of libvips can crash
+// it. JPEG support, all geo-wall needs, is built into libvips itself.
+func useBundledVips() {
+	if os.Getenv("VIPSHOME") != "" {
+		return
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		return
+	}
+	contents := filepath.Join(filepath.Dir(exe), "..")
+	if libs, _ := filepath.Glob(filepath.Join(contents, "Frameworks", "libvips*.dylib")); len(libs) > 0 {
+		os.Setenv("VIPSHOME", filepath.Clean(contents))
+	}
 }
 
 // updater sets the wallpaper on a timer and on request, one update at a
