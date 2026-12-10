@@ -4,6 +4,7 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"log"
 	"sync"
@@ -11,9 +12,13 @@ import (
 
 	"fyne.io/systray"
 	"github.com/davidbyttow/govips/v2/vips"
+	"matbm.net/geonow/autostart"
 )
 
 const refreshInterval = 30 * time.Minute
+
+// loginItem starts geo-wall at login.
+var loginItem = autostart.App{ID: "net.matbm.geo-wall", Name: "geo-wall"}
 
 var (
 	avoidNotch   = flag.Bool("avoid-notch", true, "keep the Earth below the notch")
@@ -56,6 +61,14 @@ func (u *updater) onReady() {
 	notch := systray.AddMenuItemCheckbox("Avoid Notch", "Keep the Earth below the notch", u.layout.avoidNotch)
 	menuBar := systray.AddMenuItemCheckbox("Avoid Menu Bar", "Keep the Earth below the menu bar", u.layout.avoidMenuBar)
 	systray.AddSeparator()
+	startAtLogin := systray.AddMenuItemCheckbox("Start at Login", "Start geo-wall when you log in", false)
+	if on, err := loginItem.IsEnabled(); err != nil {
+		log.Printf("Start at login unavailable: %v", err)
+		startAtLogin.Disable()
+	} else if on {
+		startAtLogin.Check()
+	}
+	systray.AddSeparator()
 	quit := systray.AddMenuItem("Quit", "Quit geo-wall")
 
 	go u.run()
@@ -68,6 +81,8 @@ func (u *updater) onReady() {
 				u.toggle(notch, func(l *layout, on bool) { l.avoidNotch = on })
 			case <-menuBar.ClickedCh:
 				u.toggle(menuBar, func(l *layout, on bool) { l.avoidMenuBar = on })
+			case <-startAtLogin.ClickedCh:
+				toggleStartAtLogin(startAtLogin)
 			case <-quit.ClickedCh:
 				systray.Quit()
 				return
@@ -121,4 +136,26 @@ func (u *updater) toggle(item *systray.MenuItem, apply func(*layout, bool)) {
 	apply(&u.layout, on)
 	u.mu.Unlock()
 	u.requestRefresh()
+}
+
+// toggleStartAtLogin turns starting at login on or off, then shows the state
+// the OS actually reports.
+func toggleStartAtLogin(item *systray.MenuItem) {
+	var err error
+	if item.Checked() {
+		err = loginItem.Disable()
+	} else {
+		err = loginItem.Enable()
+	}
+	switch {
+	case errors.Is(err, autostart.ErrNeedsApproval):
+		log.Print(err)
+	case err != nil:
+		log.Printf("Failed to change start at login: %v", err)
+	}
+	if on, err := loginItem.IsEnabled(); err == nil && on {
+		item.Check()
+	} else {
+		item.Uncheck()
+	}
 }

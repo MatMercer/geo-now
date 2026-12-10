@@ -18,13 +18,24 @@ Supported OS: macOS. On other systems it exits with an "unsupported" error.
    ```
 3. Run `./geo-wall`. It lives in the system tray (the menu bar on macOS), whose
    menu shows when the image was last updated and has Force Refresh, the
-   notch and menu bar toggles, and Quit.
+   notch and menu bar toggles, Start at Login, and Quit.
 
 By default the Earth is kept below the notch and the menu bar. Pass
 `-avoid-notch=false` or `-avoid-menu-bar=false` to start with those toggles off.
 
 The current images are kept in `~/.config/geo-wall/` as
 `goes-latest-<width>x<height>-top<inset>.jpg`.
+
+### Start at Login
+
+The `autostart` package hides the per-OS work behind `Enable`, `Disable` and
+`IsEnabled`:
+
+- **macOS:** from a `.app` on macOS 13+, the app registers itself as a login
+  item (it shows in System Settings > General > Login Items). A bare binary
+  gets a LaunchAgent in `~/Library/LaunchAgents` instead.
+- **Windows:** a value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
+- **Linux/BSD:** an XDG entry in `~/.config/autostart`.
 
 ### Adding another OS
 
