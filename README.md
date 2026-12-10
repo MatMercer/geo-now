@@ -16,10 +16,12 @@ Supported OS: macOS. On other systems it exits with an "unsupported" error.
    export PKG_CONFIG_PATH="$(brew --prefix libarchive)/lib/pkgconfig"
    go build ./cmd/geo-wall
    ```
-3. Run `./geo-wall`.
+3. Run `./geo-wall`. It lives in the system tray (the menu bar on macOS), whose
+   menu shows when the image was last updated and has Force Refresh, the
+   notch and menu bar toggles, and Quit.
 
 By default the Earth is kept below the notch and the menu bar. Pass
-`-avoid-notch=false` or `-avoid-menu-bar=false` to let it extend under them.
+`-avoid-notch=false` or `-avoid-menu-bar=false` to start with those toggles off.
 
 The current images are kept in `~/.config/geo-wall/` as
 `goes-latest-<width>x<height>-top<inset>.jpg`.
