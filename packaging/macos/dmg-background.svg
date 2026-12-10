@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="400" viewBox="0 0 660 400">
+  <!-- Background of the geo-wall.dmg window. The app icon sits at (180, 190)
+       and the Applications link at (480, 190); see the dmg target in the
+       Makefile. Finder draws icon labels in black, so keep it light. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7f9fc"/>
+      <stop offset="1" stop-color="#e2e8f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="660" height="400" fill="url(#bg)"/>
+  <text x="330" y="62" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif"
+        font-size="26" font-weight="600" fill="#1f2a3d">geo-wall</text>
+  <text x="330" y="88" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif"
+        font-size="14" fill="#5b6b82">Live Earth wallpaper from GOES-East</text>
+  <!-- Arrow from the app to Applications. -->
+  <path d="M 268 190 L 378 190" stroke="#1e6ec8" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <path d="M 366 172 L 392 190 L 366 208" stroke="#1e6ec8" stroke-width="7" stroke-linecap="round"
+        stroke-linejoin="round" fill="none"/>
+  <text x="330" y="336" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif"
+        font-size="14" fill="#5b6b82">Drag geo-wall to Applications to install</text>
+</svg>

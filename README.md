@@ -27,7 +27,9 @@ The current images are kept in `~/.config/geo-wall/` as
 `make app` builds `build/geo-wall.app`, a menu bar app (no Dock icon) that
 runs on Macs without Homebrew: libvips and its dependencies are copied into
 `Contents/Frameworks` (needs `brew install dylibbundler`). `make dmg` wraps it
-in a disk image.
+in `build/geo-wall.dmg`, which opens to the usual window for dragging the app
+onto Applications (needs `brew install create-dmg`; the first run asks to let
+your terminal control Finder, which lays out the window).
 
 The app is signed ad hoc, which runs on the Mac that built it but is blocked
 by Gatekeeper elsewhere. To distribute it, sign with a Developer ID and

@@ -5,7 +5,8 @@
 #   make run         build and run it
 #   make test        run the tests
 #   make app         build build/geo-wall.app (needs: brew install vips dylibbundler)
-#   make dmg         build build/geo-wall.dmg from the app
+#   make dmg         build build/geo-wall.dmg: drag the app onto Applications
+#                    to install (needs: brew install create-dmg)
 #   make notarize    notarize and staple the app (needs a Developer ID, see below)
 #   make clean       remove build/
 #
@@ -109,11 +110,42 @@ notarize: app
 	rm -f $(BUILD)/$(APP_NAME)-notarize.zip
 	$(MAKE) dmg-only
 
-# Rebuilds the dmg from the existing (stapled) app without rebuilding it.
+# Window background: 1x and 2x renders of the SVG in one TIFF, so Finder
+# picks the sharp one on Retina displays.
+DMG_BG := $(BUILD)/dmg-background.tiff
+$(DMG_BG): packaging/macos/dmg-background.svg
+	@mkdir -p $(BUILD)
+	vips copy "$<[scale=1]" $(BUILD)/dmg-background.png
+	vips copy "$<[scale=2]" $(BUILD)/dmg-background@2x.png
+	tiffutil -cathidpicheck $(BUILD)/dmg-background.png $(BUILD)/dmg-background@2x.png -out $@
+	rm -f $(BUILD)/dmg-background.png $(BUILD)/dmg-background@2x.png
+
+# Builds the dmg from the existing (maybe stapled) app without rebuilding it:
+# a window with the app on the left, an arrow, and an Applications link on
+# the right to drag it onto. create-dmg lays the window out through Finder,
+# so the first run asks to let your terminal control Finder.
 .PHONY: dmg-only
-dmg-only:
-	rm -f $(DMG)
-	hdiutil create -volname $(APP_NAME) -srcfolder $(APP) -ov -format UDZO $(DMG)
+dmg-only: $(DMG_BG)
+	@command -v create-dmg >/dev/null || { echo "create-dmg not found: brew install create-dmg"; exit 1; }
+	rm -rf $(BUILD)/dmg $(DMG) && mkdir -p $(BUILD)/dmg
+	ditto $(APP) $(BUILD)/dmg/$(APP_NAME).app
+	create-dmg \
+	    --volname $(APP_NAME) \
+	    --volicon $(ICNS) \
+	    --background $(DMG_BG) \
+	    --window-pos 200 120 \
+	    --window-size 660 400 \
+	    --icon-size 128 \
+	    --icon $(APP_NAME).app 180 190 \
+	    --hide-extension $(APP_NAME).app \
+	    --app-drop-link 480 190 \
+	    --hdiutil-quiet \
+	    $(DMG) $(BUILD)/dmg
+	rm -rf $(BUILD)/dmg
+ifneq ($(SIGN_IDENTITY),-)
+	codesign --force --sign "$(SIGN_IDENTITY)" --timestamp $(DMG)
+endif
+	@echo "Built $(DMG) ($$(du -h $(DMG) | cut -f1))"
 
 clean:
 	rm -rf $(BUILD)
