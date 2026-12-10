@@ -2,6 +2,10 @@
 
 package wallpaper
 
-func set(string) error {
+func displays() ([]Display, error) {
+	return nil, ErrUnsupported
+}
+
+func setFor(Display, string) error {
 	return ErrUnsupported
 }

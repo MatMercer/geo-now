@@ -16,9 +16,8 @@ import (
 )
 
 const (
-	screenWidth     = 4096
-	screenHeight    = 2160
 	refreshInterval = 30 * time.Minute
+	jpegQuality     = 92
 )
 
 func main() {
@@ -26,16 +25,21 @@ func main() {
 	defer vips.Shutdown()
 
 	for {
-		if err := setGoesWallpaper(screenWidth, screenHeight); err != nil {
+		if err := setGoesWallpaper(); err != nil {
 			log.Fatalf("Failed to set GOES wallpaper: %v", err)
 		}
 		time.Sleep(refreshInterval)
 	}
 }
 
-// setGoesWallpaper downloads the latest GOES image, post-processes and
-// resizes it to targetWidth x targetHeight, then sets it as the wallpaper.
-func setGoesWallpaper(targetWidth, targetHeight int) error {
+// setGoesWallpaper downloads the latest GOES image and sets it as the
+// wallpaper of every display, rendered at each display's exact pixel size.
+func setGoesWallpaper() error {
+	displays, err := wallpaper.Displays()
+	if err != nil {
+		return fmt.Errorf("failed to list displays: %w", err)
+	}
+
 	goesSource := imagery.GoesSource{MaxWidth: 10000}
 
 	log.Println("Downloading GOES image...")
@@ -49,25 +53,34 @@ func setGoesWallpaper(targetWidth, targetHeight int) error {
 		return fmt.Errorf("failed to post-process image: %w", err)
 	}
 
-	jpeg, err := resize(processed.Bytes(), targetWidth, targetHeight)
-	if err != nil {
-		return err
-	}
-
 	dir, err := outputDir()
 	if err != nil {
 		return err
 	}
-	imagePath := filepath.Join(dir, "goes-latest.jpg")
-	if err := os.WriteFile(imagePath, jpeg, 0o644); err != nil {
-		return fmt.Errorf("failed to write image to disk: %w", err)
-	}
-	log.Printf("Image saved to %s", imagePath)
 
-	if err := wallpaper.Set(imagePath); err != nil {
-		return fmt.Errorf("failed to set wallpaper: %w", err)
+	// Displays with the same resolution share one rendered image.
+	rendered := map[[2]int]string{}
+	for _, d := range displays {
+		size := [2]int{d.Width, d.Height}
+		imagePath, ok := rendered[size]
+		if !ok {
+			jpeg, err := resize(processed.Bytes(), d.Width, d.Height)
+			if err != nil {
+				return err
+			}
+			imagePath = filepath.Join(dir, fmt.Sprintf("goes-latest-%dx%d.jpg", d.Width, d.Height))
+			if err := os.WriteFile(imagePath, jpeg, 0o644); err != nil {
+				return fmt.Errorf("failed to write image to disk: %w", err)
+			}
+			log.Printf("Image saved to %s", imagePath)
+			rendered[size] = imagePath
+		}
+
+		if err := wallpaper.SetFor(d, imagePath); err != nil {
+			return fmt.Errorf("failed to set wallpaper: %w", err)
+		}
+		log.Printf("Wallpaper set on %s (%dx%d)", d.Name, d.Width, d.Height)
 	}
-	log.Println("Wallpaper set successfully!")
 	return nil
 }
 
@@ -91,7 +104,9 @@ func resize(img []byte, targetWidth, targetHeight int) ([]byte, error) {
 	if err := vipsImg.EmbedBackground(embedLeft, embedTop, targetWidth, targetHeight, &vips.Color{R: 0, G: 0, B: 0}); err != nil {
 		return nil, fmt.Errorf("failed to embed image: %w", err)
 	}
-	jpeg, _, err := vipsImg.ExportJpeg(nil)
+	params := vips.NewJpegExportParams()
+	params.Quality = jpegQuality
+	jpeg, _, err := vipsImg.ExportJpeg(params)
 	if err != nil {
 		return nil, fmt.Errorf("failed to export image to JPEG: %w", err)
 	}

@@ -3,7 +3,8 @@
 ## geo-wall: live Earth wallpaper
 
 `cmd/geo-wall` sets your desktop wallpaper to the latest GOES-East full disk
-image and refreshes it every 30 minutes.
+image and refreshes it every 30 minutes. Each display gets an image rendered
+at its exact pixel size, so macOS never rescales it.
 
 Supported OS: macOS. On other systems it exits with an "unsupported" error.
 
@@ -15,12 +16,14 @@ Supported OS: macOS. On other systems it exits with an "unsupported" error.
    export PKG_CONFIG_PATH="$(brew --prefix libarchive)/lib/pkgconfig"
    go build ./cmd/geo-wall
    ```
-3. Run `./geo-wall`. The first run asks for permission to control System Events.
+3. Run `./geo-wall`.
 
-The current image is kept at `~/.config/geo-wall/goes-latest.jpg`.
+The current images are kept in `~/.config/geo-wall/` as
+`goes-latest-<width>x<height>.jpg`.
 
 ### Adding another OS
 
-The app only calls `wallpaper.Set(path)`. To support a new OS, add
-`wallpaper/wallpaper_<goos>.go` with a `set(path string) error` function, and
+The app only calls `wallpaper.Displays()` and `wallpaper.SetFor(display, path)`
+(or `wallpaper.Set(path)` for every display). To support a new OS, add
+`wallpaper/wallpaper_<goos>.go` with `displays()` and `setFor()`, and
 exclude that OS from the `//go:build` line in `wallpaper/wallpaper_unsupported.go`.
