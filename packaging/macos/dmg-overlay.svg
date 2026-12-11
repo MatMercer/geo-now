@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="660" height="470" viewBox="0 0 660 470">
-  <!-- Drawn over dmg-background.jpg to make the geo-wall.dmg window. The app
+  <!-- Drawn over dmg-background.jpg to make the GeoWall.dmg window. The app
        icon sits at (180, 190) and the Applications link at (480, 190); see
        the dmg target in the Makefile. Finder draws icon labels in black, so
        the icons sit on a light panel.
@@ -28,7 +28,7 @@
   <rect x="0" y="0" width="660" height="110" fill="url(#topFade)"/>
   <rect x="0" y="290" width="660" height="180" fill="url(#bottomFade)"/>
   <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" text-anchor="middle" fill="#fff" filter="url(#shadow)">
-    <text x="330" y="56" font-size="28" font-weight="700">geo-wall</text>
+    <text x="330" y="56" font-size="28" font-weight="700">GeoWall</text>
     <text x="330" y="82" font-size="14" font-weight="500">Live Earth wallpaper from GOES-East</text>
   </g>
   <rect x="70" y="106" width="520" height="190" rx="18" fill="#fff" fill-opacity="0.82" filter="url(#panelShadow)"/>
@@ -37,5 +37,5 @@
   <path d="M 366 172 L 392 190 L 366 208" stroke="#1e6ec8" stroke-width="7" stroke-linecap="round"
         stroke-linejoin="round" fill="none"/>
   <text x="330" y="350" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" text-anchor="middle"
-        font-size="15" font-weight="600" fill="#fff" filter="url(#shadow)">Drag geo-wall to Applications to install</text>
+        font-size="15" font-weight="600" fill="#fff" filter="url(#shadow)">Drag GeoWall to Applications to install</text>
 </svg>

@@ -1,6 +1,6 @@
 //go:build ignore
 
-// Generates geo-wall's icons: a globe (disk outline, equator, central
+// Generates GeoWall's icons: a globe (disk outline, equator, central
 // meridian and two side meridians), supersampled for anti-aliasing.
 //
 // Run from this directory with: go run gen.go .
@@ -110,6 +110,6 @@ func main() {
 		pngs = append(pngs, encode(render(s, white, ocean, true)))
 	}
 	os.WriteFile(filepath.Join(dir, "tray.ico"), ico(pngs, sizes), 0o644)
-	// Source for the macOS app icon (geo-wall.icns, built by the Makefile).
+	// Source for the macOS app icon (GeoWall.icns, built by the Makefile).
 	os.WriteFile(filepath.Join(dir, "app.png"), encode(render(1024, white, ocean, true)), 0o644)
 }

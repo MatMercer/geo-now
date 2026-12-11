@@ -1,4 +1,4 @@
-// Command geo-wall keeps the desktop wallpaper set to the latest GOES-East
+// Command geowall keeps the desktop wallpaper set to the latest GOES-East
 // full disk image, refreshing it every 30 minutes. It lives in the system
 // tray (the menu bar on macOS), whose menu can refresh the image or quit.
 package main
@@ -19,8 +19,8 @@ import (
 
 const refreshInterval = 30 * time.Minute
 
-// loginItem starts geo-wall at login.
-var loginItem = autostart.App{ID: "net.matbm.geo-wall", Name: "geo-wall"}
+// loginItem starts GeoWall at login.
+var loginItem = autostart.App{ID: "net.matbm.geowall", Name: "GeoWall"}
 
 var (
 	avoidNotch   = flag.Bool("avoid-notch", true, "keep the Earth below the notch")
@@ -48,7 +48,7 @@ func main() {
 // the Makefile) from loading the optional modules of a system-wide libvips:
 // vips looks for them under $VIPSHOME, which defaults to the prefix it was
 // built with, and modules built against another copy of libvips can crash
-// it. JPEG support, all geo-wall needs, is built into libvips itself.
+// it. JPEG support, all GeoWall needs, is built into libvips itself.
 func useBundledVips() {
 	if os.Getenv("VIPSHOME") != "" {
 		return
@@ -74,7 +74,7 @@ type updater struct {
 
 func (u *updater) onReady() {
 	setTrayIcon()
-	systray.SetTooltip("geo-wall")
+	systray.SetTooltip("GeoWall")
 
 	u.status = systray.AddMenuItem("Starting…", "")
 	u.status.Disable()
@@ -83,7 +83,7 @@ func (u *updater) onReady() {
 	notch := systray.AddMenuItemCheckbox("Avoid Notch", "Keep the Earth below the notch", u.layout.avoidNotch)
 	menuBar := systray.AddMenuItemCheckbox("Avoid Menu Bar", "Keep the Earth below the menu bar", u.layout.avoidMenuBar)
 	systray.AddSeparator()
-	startAtLogin := systray.AddMenuItemCheckbox("Start at Login", "Start geo-wall when you log in", false)
+	startAtLogin := systray.AddMenuItemCheckbox("Start at Login", "Start GeoWall when you log in", false)
 	if on, err := loginItem.IsEnabled(); err != nil {
 		log.Printf("Start at login unavailable: %v", err)
 		startAtLogin.Disable()
@@ -91,7 +91,7 @@ func (u *updater) onReady() {
 		startAtLogin.Check()
 	}
 	systray.AddSeparator()
-	quit := systray.AddMenuItem("Quit", "Quit geo-wall")
+	quit := systray.AddMenuItem("Quit", "Quit GeoWall")
 
 	go u.run()
 	go func() {

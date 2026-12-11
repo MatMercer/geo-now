@@ -120,13 +120,13 @@ func resize(img []byte, targetWidth, targetHeight, topInset int) ([]byte, error)
 	return jpeg, nil
 }
 
-// outputDir returns ~/.config/geo-wall, creating it if needed.
+// outputDir returns ~/.config/geowall, creating it if needed.
 func outputDir() (string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
 	}
-	dir := filepath.Join(home, ".config", "geo-wall")
+	dir := filepath.Join(home, ".config", "geowall")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
