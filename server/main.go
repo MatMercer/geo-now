@@ -4,8 +4,8 @@ import (
 	_ "embed"
 	"github.com/davidbyttow/govips/v2/vips"
 	"log"
-	"matbm.net/geonow/handlers"
-	"matbm.net/geonow/ratelimit"
+	"matbm.net/geonow/server/handlers"
+	"matbm.net/geonow/server/ratelimit"
 	"net/http"
 )
 

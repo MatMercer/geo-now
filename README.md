@@ -1,8 +1,14 @@
 # geonow
 
+## Layout
+
+- `server/`: the geonow HTTP server (image handler, redirector, rate limiting). Build with `go build -o geonow ./server` or the `Dockerfile`.
+- `client/`: geo-wall, the desktop tray app, with its `wallpaper` and `autostart` packages. Build with `make`.
+- `imagery/`: GOES and Himawari image fetching, shared by both.
+
 ## geo-wall: live Earth wallpaper
 
-`cmd/geo-wall` sets your desktop wallpaper to the latest GOES-East full disk
+geo-wall (`client/`) sets your desktop wallpaper to the latest GOES-East full disk
 image and refreshes it every 30 minutes. Each display gets an image rendered
 at its exact pixel size, so macOS never rescales it.
 
@@ -67,5 +73,5 @@ The `autostart` package hides the per-OS work behind `Enable`, `Disable` and
 
 The app only calls `wallpaper.Displays()` and `wallpaper.SetFor(display, path)`
 (or `wallpaper.Set(path)` for every display). To support a new OS, add
-`wallpaper/wallpaper_<goos>.go` with `displays()` and `setFor()`, and
-exclude that OS from the `//go:build` line in `wallpaper/wallpaper_unsupported.go`.
+`client/wallpaper/wallpaper_<goos>.go` with `displays()` and `setFor()`, and
+exclude that OS from the `//go:build` line in `client/wallpaper/wallpaper_unsupported.go`.

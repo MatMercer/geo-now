@@ -54,7 +54,7 @@ all: build
 build: $(BIN)
 
 $(BIN): FORCE
-	$(GO) build -o $@ ./cmd/geo-wall
+	$(GO) build -o $@ ./client
 
 run: build
 	./$(BIN)
@@ -63,7 +63,7 @@ test:
 	$(GO) test $$($(GO) list ./... | grep -v /himawari)
 
 # 1024 px source -> every size macOS asks for in an .icns.
-$(ICNS): cmd/geo-wall/icon/app.png
+$(ICNS): client/icon/app.png
 	@rm -rf $(BUILD)/$(APP_NAME).iconset && mkdir -p $(BUILD)/$(APP_NAME).iconset
 	@for s in 16 32 128 256 512; do \
 		sips -z $$s $$s $< --out $(BUILD)/$(APP_NAME).iconset/icon_$${s}x$${s}.png >/dev/null; \

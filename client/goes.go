@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 
 	"github.com/davidbyttow/govips/v2/vips"
+	"matbm.net/geonow/client/wallpaper"
 	"matbm.net/geonow/imagery"
-	"matbm.net/geonow/wallpaper"
 )
 
 const jpegQuality = 92

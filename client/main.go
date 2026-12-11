@@ -14,7 +14,7 @@ import (
 
 	"fyne.io/systray"
 	"github.com/davidbyttow/govips/v2/vips"
-	"matbm.net/geonow/autostart"
+	"matbm.net/geonow/client/autostart"
 )
 
 const refreshInterval = 30 * time.Minute
