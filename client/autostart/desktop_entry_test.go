@@ -4,8 +4,8 @@ import "testing"
 
 func TestQuoteExecArg(t *testing.T) {
 	tests := []struct{ in, want string }{
-		{`/usr/bin/geo-wall`, `"/usr/bin/geo-wall"`},
-		{`/home/me/my apps/geo-wall`, `"/home/me/my apps/geo-wall"`},
+		{`/usr/bin/geowall`, `"/usr/bin/geowall"`},
+		{`/home/me/my apps/geowall`, `"/home/me/my apps/geowall"`},
 		{`/opt/a"b`, `"/opt/a\\"b"`},
 		{`/opt/$HOME`, `"/opt/\\$HOME"`},
 		{`/opt/back\slash`, `"/opt/back\\\\slash"`},
@@ -19,8 +19,8 @@ func TestQuoteExecArg(t *testing.T) {
 }
 
 func TestDesktopEntry(t *testing.T) {
-	got := string(desktopEntry("geo-wall", "/usr/bin/geo-wall"))
-	want := "[Desktop Entry]\nType=Application\nName=geo-wall\nExec=\"/usr/bin/geo-wall\"\nX-GNOME-Autostart-enabled=true\n"
+	got := string(desktopEntry("geowall", "/usr/bin/geowall"))
+	want := "[Desktop Entry]\nType=Application\nName=geowall\nExec=\"/usr/bin/geowall\"\nX-GNOME-Autostart-enabled=true\n"
 	if got != want {
 		t.Errorf("desktopEntry = %q, want %q", got, want)
 	}

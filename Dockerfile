@@ -10,7 +10,7 @@ RUN go mod download
 COPY . ./
 
 RUN mkdir /geonow
-RUN CGO_ENABLED=1 GOOS=linux go build -o /geonow/app
+RUN CGO_ENABLED=1 GOOS=linux go build -o /geonow/app ./server
 
 WORKDIR /geonow
 RUN rm -rf /build

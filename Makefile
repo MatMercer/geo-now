@@ -1,11 +1,11 @@
-# Builds geo-wall and packages it as a self-contained macOS app, with libvips
+# Builds GeoWall and packages it as a self-contained macOS app, with libvips
 # and its dependencies copied into the bundle.
 #
-#   make             build the geo-wall binary into build/
+#   make             build the geowall binary into build/
 #   make run         build and run it
 #   make test        run the tests
-#   make app         build build/geo-wall.app (needs: brew install vips dylibbundler)
-#   make dmg         build build/geo-wall.dmg: drag the app onto Applications
+#   make app         build build/GeoWall.app (needs: brew install vips dylibbundler)
+#   make dmg         build build/GeoWall.dmg: drag the app onto Applications
 #                    to install (needs: brew install create-dmg)
 #   make notarize    notarize and staple the app (needs a Developer ID, see below)
 #   make clean       remove build/
@@ -17,8 +17,9 @@
 #
 #   make notarize SIGN_IDENTITY="Developer ID Application: Name (TEAMID)" NOTARY_PROFILE=<profile>
 
-APP_NAME       := geo-wall
-BUNDLE_ID      := net.matbm.geo-wall
+APP_NAME       := GeoWall
+BIN_NAME       := geowall
+BUNDLE_ID      := net.matbm.geowall
 VERSION        ?= 0.1.0
 BUILD_NUMBER   ?= $(shell git rev-list --count HEAD 2>/dev/null || echo 1)
 SIGN_IDENTITY  ?= -
@@ -26,7 +27,7 @@ NOTARY_PROFILE ?=
 GO             ?= go
 
 BUILD    := build
-BIN      := $(BUILD)/$(APP_NAME)
+BIN      := $(BUILD)/$(BIN_NAME)
 APP      := $(BUILD)/$(APP_NAME).app
 CONTENTS := $(APP)/Contents
 ICNS     := $(BUILD)/$(APP_NAME).icns
@@ -54,7 +55,7 @@ all: build
 build: $(BIN)
 
 $(BIN): FORCE
-	$(GO) build -o $@ ./cmd/geo-wall
+	$(GO) build -o $@ ./client
 
 run: build
 	./$(BIN)
@@ -63,7 +64,7 @@ test:
 	$(GO) test $$($(GO) list ./... | grep -v /himawari)
 
 # 1024 px source -> every size macOS asks for in an .icns.
-$(ICNS): cmd/geo-wall/icon/app.png
+$(ICNS): client/icon/app.png
 	@rm -rf $(BUILD)/$(APP_NAME).iconset && mkdir -p $(BUILD)/$(APP_NAME).iconset
 	@for s in 16 32 128 256 512; do \
 		sips -z $$s $$s $< --out $(BUILD)/$(APP_NAME).iconset/icon_$${s}x$${s}.png >/dev/null; \

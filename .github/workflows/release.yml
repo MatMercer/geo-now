@@ -1,4 +1,4 @@
-# Builds geo-wall.dmg for Apple Silicon Macs.
+# Builds GeoWall.dmg for Apple Silicon Macs.
 #
 # - Pushing a tag such as v0.2.0 publishes a GitHub release with the dmg.
 # - Pull requests that touch the app build the dmg as a workflow artifact,
@@ -14,9 +14,7 @@ on:
       - ".github/workflows/release.yml"
       - "Makefile"
       - "packaging/**"
-      - "cmd/geo-wall/**"
-      - "wallpaper/**"
-      - "autostart/**"
+      - "client/**"
       - "imagery/*.go"
       - "go.mod"
       - "go.sum"
@@ -54,7 +52,7 @@ jobs:
             version="0.0.0"
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "dmg=geo-wall-$version-macos-arm64.dmg" >> "$GITHUB_OUTPUT"
+          echo "dmg=geowall-$version-macos-arm64.dmg" >> "$GITHUB_OUTPUT"
 
       - name: Test
         run: make test
@@ -62,8 +60,8 @@ jobs:
       - name: Build the dmg
         run: |
           make dmg VERSION="${{ steps.version.outputs.version }}"
-          mv build/geo-wall.dmg "build/${{ steps.version.outputs.dmg }}"
-          plutil -p build/geo-wall.app/Contents/Info.plist
+          mv build/GeoWall.dmg "build/${{ steps.version.outputs.dmg }}"
+          plutil -p build/GeoWall.app/Contents/Info.plist
 
       - uses: actions/upload-artifact@v7
         with:
@@ -77,18 +75,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DMG: build/${{ steps.version.outputs.dmg }}
         run: |
-          min=$(plutil -extract LSMinimumSystemVersion raw build/geo-wall.app/Contents/Info.plist)
+          min=$(plutil -extract LSMinimumSystemVersion raw build/GeoWall.app/Contents/Info.plist)
           cat > notes.md <<NOTES
-          **geo-wall for Apple Silicon Macs** (macOS $min or later).
+          **GeoWall for Apple Silicon Macs** (macOS $min or later).
 
-          Open the dmg and drag geo-wall to Applications. The app is not
+          Open the dmg and drag GeoWall to Applications. The app is not
           notarized yet: the first time, macOS blocks it. Open System Settings
-          > Privacy & Security, scroll to the message about geo-wall, and
+          > Privacy & Security, scroll to the message about GeoWall, and
           click **Open Anyway**.
           NOTES
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" "$DMG" --clobber
           else
             gh release create "$GITHUB_REF_NAME" "$DMG" \
-              --title "geo-wall $GITHUB_REF_NAME" --notes-file notes.md --generate-notes
+              --title "GeoWall $GITHUB_REF_NAME" --notes-file notes.md --generate-notes
           fi

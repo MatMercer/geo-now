@@ -1,6 +1,7 @@
 .idea
 geonow
 geonow-cache
+/geowall
 /geo-wall
 /build
 .DS_Store

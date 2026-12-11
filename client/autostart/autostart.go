@@ -28,7 +28,7 @@ var ErrNeedsApproval = errors.New("autostart: allow the app in System Settings >
 // App identifies the program to start at login: always the executable that
 // is currently running.
 type App struct {
-	// ID is a reverse-DNS identifier such as "net.matbm.geo-wall". It names
+	// ID is a reverse-DNS identifier such as "net.matbm.geowall". It names
 	// the macOS LaunchAgent and the Linux autostart entry.
 	ID string
 	// Name is shown to the user. It names the Windows registry value.

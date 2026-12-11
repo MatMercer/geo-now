@@ -133,7 +133,7 @@ func copyDir() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("wallpaper: find cache dir: %w", err)
 	}
-	dir := filepath.Join(cache, "geonow", "wallpaper")
+	dir := filepath.Join(cache, "geowall", "wallpaper")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", fmt.Errorf("wallpaper: create %s: %w", dir, err)
 	}
