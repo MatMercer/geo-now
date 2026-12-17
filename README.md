@@ -3,13 +3,14 @@
 ## Layout
 
 - `server/`: the GeoNow HTTP server (image handler, redirector, rate limiting). Build with `go build -o geonow ./server` or the `Dockerfile`.
-- `client/`: GeoWall, the desktop tray app, with its `wallpaper` and `autostart` packages. Build with `make`.
+- `client/`: GeoWall, the desktop tray app, with its `wallpaper`, `autostart` and `power` packages. Build with `make`.
 - `imagery/`: GOES and Himawari image fetching, shared by both.
 
 ## GeoWall: live Earth wallpaper
 
 GeoWall (`client/`) sets your desktop wallpaper to the latest GOES-East full disk
-image and refreshes it every 30 minutes. Each display gets an image rendered
+image and refreshes it every 30 minutes, pausing while the displays sleep and
+catching up when they wake. Each display gets an image rendered
 at its exact pixel size, so macOS never rescales it.
 
 Supported OS: macOS. On other systems it exits with an "unsupported" error.

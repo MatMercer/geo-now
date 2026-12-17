@@ -15,9 +15,13 @@ import (
 	"fyne.io/systray"
 	"github.com/davidbyttow/govips/v2/vips"
 	"matbm.net/geonow/client/autostart"
+	"matbm.net/geonow/client/power"
 )
 
-const refreshInterval = 30 * time.Minute
+const (
+	refreshInterval = 30 * time.Minute
+	checkInterval   = time.Minute // how often run checks the clock and displays
+)
 
 // loginItem starts GeoWall at login.
 var loginItem = autostart.App{ID: "net.matbm.geowall", Name: "GeoWall"}
@@ -114,25 +118,53 @@ func (u *updater) onReady() {
 }
 
 // run updates the wallpaper now, then again every refreshInterval or as soon
-// as a refresh is requested.
+// as a refresh is requested. Scheduled updates wait while every display is
+// asleep, so the wallpaper never changes while nobody can see it.
+//
+// The schedule follows the wall clock, checked every checkInterval, rather
+// than a 30-minute timer: Go's timers stop counting while the Mac sleeps, so
+// a timer would leave a stale image up to 30 minutes after waking. This way
+// the image catches up within a minute of the displays waking.
 func (u *updater) run() {
-	timer := time.NewTimer(0)
-	for {
-		select {
-		case <-timer.C:
-		case <-u.refresh:
+	ticker := time.NewTicker(checkInterval)
+	defer ticker.Stop()
+	var next time.Time // when the next scheduled update is due; zero is now
+	for first := true; ; first = false {
+		requested := false
+		if !first {
+			select {
+			case <-ticker.C:
+			case <-u.refresh:
+				requested = true
+			}
 		}
-		u.status.SetTitle("Updating…")
-		u.mu.Lock()
-		l := u.layout
-		u.mu.Unlock()
-		if err := setGoesWallpaper(l); err != nil {
-			log.Printf("Failed to set GOES wallpaper: %v", err)
-			u.status.SetTitle("Update failed at " + time.Now().Format("15:04"))
-		} else {
-			u.status.SetTitle("Updated at " + time.Now().Format("15:04"))
+		if !requested {
+			if time.Now().Before(next) {
+				continue
+			}
+			if power.DisplaysAsleep() {
+				u.status.SetTitle("Paused while the displays sleep")
+				continue
+			}
 		}
-		timer.Reset(refreshInterval)
+		u.update()
+		// Round(0) drops the monotonic reading, which also stops during
+		// sleep, so comparisons with next use the wall clock.
+		next = time.Now().Round(0).Add(refreshInterval)
+	}
+}
+
+// update sets the wallpaper once and shows the result in the menu.
+func (u *updater) update() {
+	u.status.SetTitle("Updating…")
+	u.mu.Lock()
+	l := u.layout
+	u.mu.Unlock()
+	if err := setGoesWallpaper(l); err != nil {
+		log.Printf("Failed to set GOES wallpaper: %v", err)
+		u.status.SetTitle("Update failed at " + time.Now().Format("15:04"))
+	} else {
+		u.status.SetTitle("Updated at " + time.Now().Format("15:04"))
 	}
 }
 
